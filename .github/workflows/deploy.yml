@@ -31,7 +31,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         run: |
@@ -43,6 +43,16 @@ jobs:
 
       - name: Build project
         run: npm run build
+
+      - name: Verify production build and preserve CNAME
+        run: |
+          test -f dist/index.html
+          ! grep -q "/src/main.tsx" dist/index.html
+          grep -q "/assets/" dist/index.html
+          if [ ! -f dist/CNAME ] && [ -f CNAME ]; then
+            cp CNAME dist/CNAME
+          fi
+          test -f dist/CNAME
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
